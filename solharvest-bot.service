@@ -1,0 +1,16 @@
+[Unit]
+Description=SolHarvest Telegram Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/root/solharvest-bot
+EnvironmentFile=/root/solharvest-bot/.env
+ExecStart=/usr/bin/env node src/index.js
+Restart=always
+RestartSec=5
+User=root
+
+[Install]
+WantedBy=multi-user.target

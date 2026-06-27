@@ -1,0 +1,14 @@
+[
+  {"method":"GET","path":"/api/auth/me","statuses":[401],"note":"Needs Authorization Bearer token."},
+  {"method":"GET","path":"/api/auth/nonce","statuses":[200,429],"responseKeys":["nonce","message"]},
+  {"method":"POST","path":"/api/auth/connect","statuses":[200],"bodyKeys":["wallet","signature","nonce","referrer"],"responseKeys":["token","user"]},
+  {"method":"GET","path":"/api/game/stats","statuses":[200],"responseKeys":["players","pool"]},
+  {"method":"GET","path":"/api/game/state","statuses":[200,429],"responseKeys":["user","inventory","world","scarecrow","plots","pens","alerts"]},
+  {"method":"GET","path":"/api/game/notifications","statuses":[200],"responseKeys":["notifications","unread"]},
+  {"method":"POST","path":"/api/game/notifications/read","statuses":[200],"responseKeys":["ok"]},
+  {"method":"GET","path":"/api/game/announcements","statuses":[200],"responseKeys":["announcements"]},
+  {"method":"GET","path":"/api/game/referral","statuses":[200],"responseKeys":["earnings","referrals","rewarded"]},
+  {"method":"POST","path":"/api/farm/harvest-all","statuses":[200],"responseKeys":["harvested","user"]},
+  {"method":"POST","path":"/api/farm/scarecrow","statuses":[400],"responseKeys":["error"]},
+  {"method":"POST","path":"/api/shop/buy","statuses":[400],"body":{"item":"plot","quantity":1},"responseKeys":["error"]}
+]

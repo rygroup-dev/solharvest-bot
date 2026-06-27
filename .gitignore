@@ -1,0 +1,21 @@
+# --- Secrets / local environment (NEVER commit) ---
+.env
+.env.*
+!.env.example
+
+# --- Runtime state (contains chat IDs / local counters) ---
+.state.json
+data/*.json
+data/*.log
+!data/endpoints.redacted.json
+
+# --- Dependencies ---
+node_modules/
+
+# --- Reverse-engineering artifacts (target site bundles, captures, screenshots) ---
+recon/
+*.har
+
+# --- Misc ---
+*.log
+.DS_Store
