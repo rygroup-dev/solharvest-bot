@@ -1,41 +1,41 @@
 # 🌾 SolHarvest Bot
 
-Bot Telegram **owner-only** untuk menjalankan farming di [SolHarvest](https://www.solharvest.xyz) secara otomatis, pintar, dan hemat. Bot ini login pakai wallet Solana kamu, membaca kondisi farm (tanaman, hewan, cuaca, hama), lalu mengambil keputusan terbaik: panen, tanam ulang, siram, kasih makan, obati, pasang scarecrow, sampai ekspansi plot — semua otomatis dengan guard rail biar tidak boros.
+An **owner-only** Telegram bot that farms on [SolHarvest](https://www.solharvest.xyz) automatically, smartly, and efficiently. It logs in with your Solana wallet, reads your farm state (crops, animals, weather, pests), then makes the best decision every cycle: harvest, replant, water, feed, heal, place scarecrows, and even expand plots — all automatic, with guard rails so it never overspends.
 
-> ⚠️ **Disclaimer:** Project ini independen dan **tidak berafiliasi** dengan SolHarvest. Pakai dengan risiko sendiri. Kamu bertanggung jawab penuh atas wallet dan keputusan finansial kamu. Jangan pernah memasukkan private key wallet utama yang berisi aset besar — pakai wallet khusus (burner) untuk farming.
-
----
-
-## ✨ Fitur Utama
-
-- **Smart farming brain** — setiap siklus baca `/api/game/state`, hitung skor tiap aksi, lalu jalankan yang paling menguntungkan dengan budget reservation (tidak akan overspend).
-- **Harvest batching** — panen hanya saat total pending HC sudah cukup (`HARVEST_MIN_PENDING`), bukan micro-harvest spam.
-- **Auto maintenance** — otomatis siram (water), kasih makan (feed), obati (medicine), pasang scarecrow saat hama/rarity tinggi, dan fertilizer saat cuaca bagus.
-- **Auto recycle** — aset yang mati (rate = 0) otomatis di-`remove` supaya slot bisa ditanami ulang.
-- **ROI-gated expansion** — beli seed/egg hanya kalau HC cukup dan world multiplier ≥ `MIN_EXPAND_WORLD_MULT` (skip saat cuaca jelek seperti winter/snow).
-- **Tahan banting (resilience):**
-  - Auto re-auth: JWT game cuma hidup ~24 jam. Bot refresh token proaktif sebelum expiry **dan** otomatis re-login saat dapat response `401`, lalu retry — jadi bot tidak mati sendiri.
-  - 429 backoff dengan `Retry-After` aware.
-- **Anti-ban:** User-Agent browser asli + timing jitter di interval auto loop dan jeda antar-aksi (pola request tidak konstan).
-- **Aman:** owner-only (cuma Telegram ID kamu yang bisa kontrol), deposit/withdraw on-chain selalu manual + konfirmasi tombol inline + ada cap nominal.
+> ⚠️ **Disclaimer:** This project is independent and **not affiliated** with SolHarvest. Use at your own risk. You are fully responsible for your wallet and your financial decisions. Never load a main wallet that holds large assets — use a dedicated burner wallet for farming.
 
 ---
 
-## 📋 Prasyarat
+## ✨ Features
 
-Sebelum mulai, siapkan:
-
-1. **Server / VPS / PC** dengan **Node.js v20+** (cek: `node --version`).
-2. **Akun Telegram** + **bot token** dari [@BotFather](https://t.me/BotFather).
-3. **Telegram user ID kamu** (angka). Dapatkan dari [@userinfobot](https://t.me/userinfobot).
-4. **Wallet Solana** (disarankan wallet khusus farming, bukan wallet utama) yang sudah terdaftar/main di SolHarvest, beserta **private key**-nya (export base58 dari Phantom, atau format JSON array).
-5. (Opsional) **RPC Solana** sendiri (Helius/QuickNode/Triton) untuk performa lebih stabil. Default pakai RPC publik `api.mainnet-beta.solana.com`.
+- **Smart farming brain** — each cycle reads `/api/game/state`, scores every possible action, then runs the most profitable ones with budget reservation (it cannot overspend).
+- **Harvest batching** — harvests only when total pending HC is worth it (`HARVEST_MIN_PENDING`), not micro-harvest spam.
+- **Auto maintenance** — automatically waters, feeds, heals (medicine), places a scarecrow on pests / high-rarity crops, and uses fertilizer in good weather.
+- **Auto recycle** — dead assets (rate = 0) are automatically removed so the slot can be replanted.
+- **ROI-gated expansion** — buys seeds/eggs only when HC is sufficient and the world multiplier is ≥ `MIN_EXPAND_WORLD_MULT` (skips in bad weather like winter/snow).
+- **Resilience:**
+  - Auto re-auth: the game JWT only lives ~24h. The bot refreshes the token proactively before expiry **and** auto re-logs in on any `401`, then retries — so it never silently dies.
+  - 429 backoff that is `Retry-After` aware.
+- **Anti-ban:** real browser User-Agent + timing jitter on the auto loop and between actions (request pattern is not constant).
+- **Safe:** owner-only (only your Telegram ID can control it); on-chain deposit/withdraw are always manual, require inline-button confirmation, and have amount caps.
 
 ---
 
-## 🚀 Cara Install (Langkah demi Langkah)
+## 📋 Prerequisites
 
-### 1. Clone & install dependency
+Before you start, prepare:
+
+1. A **server / VPS / PC** with **Node.js v20+** (check: `node --version`).
+2. A **Telegram account** + a **bot token** from [@BotFather](https://t.me/BotFather).
+3. Your **Telegram user ID** (a number). Get it from [@userinfobot](https://t.me/userinfobot).
+4. A **Solana wallet** (preferably a dedicated farming wallet, not your main one) that already plays SolHarvest, plus its **private key** (export base58 from Phantom, or a JSON array).
+5. (Optional) Your own **Solana RPC** (Helius/QuickNode/Triton) for better stability. Defaults to the public RPC `api.mainnet-beta.solana.com`.
+
+---
+
+## 🚀 Installation (Step by Step)
+
+### 1. Clone & install dependencies
 
 ```bash
 git clone https://github.com/rygroup-dev/solharvest-bot.git
@@ -43,169 +43,170 @@ cd solharvest-bot
 npm install
 ```
 
-### 2. Buat bot Telegram
+### 2. Create a Telegram bot
 
-1. Buka [@BotFather](https://t.me/BotFather) → kirim `/newbot`.
-2. Ikuti instruksi, kasih nama + username bot.
-3. BotFather kasih **token** seperti `860018xxxx:AAH...`. Simpan.
+1. Open [@BotFather](https://t.me/BotFather) → send `/newbot`.
+2. Follow the prompts, give it a name + username.
+3. BotFather returns a **token** like `860018xxxx:AAH...`. Keep it.
 
-### 3. Cari Telegram user ID kamu
+### 3. Find your Telegram user ID
 
-Buka [@userinfobot](https://t.me/userinfobot), kirim `/start`, dia balas `Id: 123456789`. Angka itu user ID kamu.
+Open [@userinfobot](https://t.me/userinfobot), send `/start`, and it replies with `Id: 123456789`. That number is your user ID.
 
-### 4. Siapkan private key wallet
+### 4. Prepare your wallet private key
 
-Di Phantom: Settings → Manage Account → Show Private Key → copy (base58).
-**Pakai wallet khusus farming.** Jangan pakai wallet utama.
+In Phantom: Settings → Manage Account → Show Private Key → copy (base58).
+**Use a dedicated farming wallet.** Do not use your main wallet.
 
-### 5. Isi file `.env`
+### 5. Fill in the `.env` file
 
 ```bash
 cp .env.example .env
 nano .env
 ```
 
-Minimal yang wajib diisi:
+Minimum required values:
 
 ```bash
-# Dari BotFather
+# From BotFather
 TELEGRAM_BOT_TOKEN=860018xxxx:AAH...
 
-# Telegram user ID kamu — HANYA ID ini yang boleh kontrol bot (wajib biar aman)
+# Your Telegram user ID — ONLY this ID can control the bot (required for safety)
 TELEGRAM_OWNER_IDS=123456789
 
-# Private key wallet Solana (base58) — supaya bot bisa auto-login & re-auth
+# Solana wallet private key (base58) — lets the bot auto-login & re-auth
 SOLANA_PRIVATE_KEY=your_base58_secret_key
 
-# (Opsional) RPC sendiri untuk performa. Default sudah jalan tanpa ini.
+# (Optional) Your own RPC for performance. Works without it by default.
 SOLANA_RPC_URL=https://api.mainnet-beta.solana.com
 ```
 
-> 🔒 **PENTING:** File `.env` berisi rahasia (bot token + private key). Jangan pernah commit/share file ini. Pastikan permission-nya ketat:
+> 🔒 **IMPORTANT:** The `.env` file holds secrets (bot token + private key). Never commit or share it. Lock down its permissions:
 > ```bash
 > chmod 600 .env
 > ```
 
-### 6. Jalankan bot
+### 6. Run the bot
 
 ```bash
 npm start
 ```
 
-Buka chat bot kamu di Telegram, kirim `/start`. Kalau muncul menu → berhasil! Aktifkan autopilot dengan `/auto_on`.
+Open your bot chat in Telegram and send `/start`. If the menu shows up, you're set! Turn on autopilot with `/auto_on`.
 
 ---
 
-## 🖥️ Jalankan 24/7 dengan systemd (Linux)
+## 🖥️ Run 24/7 with systemd (Linux)
 
-Supaya bot tetap hidup walau server reboot:
+To keep the bot alive across reboots:
 
 ```bash
 sudo cp solharvest-bot.service /etc/systemd/system/solharvest-bot.service
-# Edit WorkingDirectory & EnvironmentFile di file itu kalau path-mu beda
+# Edit WorkingDirectory & EnvironmentFile inside that file if your paths differ
 sudo systemctl daemon-reload
 sudo systemctl enable --now solharvest-bot
-sudo journalctl -u solharvest-bot -f   # lihat log live
+sudo journalctl -u solharvest-bot -f   # live logs
 ```
 
-Pakai PM2? `pm2 start src/index.js --name solharvest-bot && pm2 save`.
+Prefer PM2? `pm2 start src/index.js --name solharvest-bot && pm2 save`.
 
 ---
 
-## 💬 Daftar Command Telegram
+## 💬 Telegram Commands
 
-| Command | Fungsi |
+| Command | What it does |
 | --- | --- |
-| `/start`, `/help`, `/menu` | Buka menu bot |
-| `/commands` | Panduan detail semua command |
-| `/status` | Farm state, inventory, world, alert |
-| `/assets` | Detail tanaman/hewan: rarity, rate, status |
-| `/plan` | Lihat rekomendasi smart plan **tanpa eksekusi** (mode aman) |
-| `/smart` | Jalankan 1 siklus smart farming dengan guard rail |
-| `/auto_on` / `/auto_off` | Nyalakan / matikan autopilot loop |
-| `/harvest` | Panen semua plot/pen sekarang |
-| `/shop` | Harga item live |
-| `/economy` | Dashboard rate/pending/world/tax |
-| `/balance` | Cek `$HARVEST` on-chain, HC, dan pending |
-| `/login` | Refresh JWT pakai private key di `.env` |
-| `/deposit <jumlah>` | Deposit `$HARVEST` ke pool (konfirmasi inline dulu) |
-| `/withdraw <jumlah>` | Withdraw HC balik ke `$HARVEST` (konfirmasi inline dulu) |
-| `/history` | Riwayat transaksi game |
-| `/scarecrow` | Pasang scarecrow |
-| `/buy_plot` | Beli 1 plot |
-| `/notifications`, `/read` | Notifikasi & tandai dibaca |
-| `/referral` | Ringkasan referral |
-| `/health` | Cek koneksi Telegram + API + counter |
+| `/start`, `/help`, `/menu` | Open the bot menu |
+| `/commands` | Detailed guide for every command |
+| `/status` | Farm state, inventory, world, alerts |
+| `/assets` | Crop/animal details: rarity, rate, status |
+| `/plan` | Show the smart plan **without executing** (safe mode) |
+| `/smart` | Run one smart farming cycle with guard rails |
+| `/auto_on` / `/auto_off` | Turn autopilot loop on / off |
+| `/harvest` | Harvest all plots/pens now |
+| `/shop` | Live item prices |
+| `/economy` | Rate/pending/world/tax dashboard |
+| `/balance` | Check on-chain `$HARVEST`, HC, and pending |
+| `/login` | Refresh the JWT using the private key in `.env` |
+| `/deposit <amount>` | Deposit `$HARVEST` to the pool (inline confirm first) |
+| `/withdraw <amount>` | Withdraw HC back to `$HARVEST` (inline confirm first) |
+| `/history` | In-game transaction history |
+| `/scarecrow` | Place a scarecrow |
+| `/buy_plot` | Buy 1 plot |
+| `/notifications`, `/read` | Notifications & mark as read |
+| `/referral` | Referral summary |
+| `/health` | Check Telegram + API connectivity + counters |
 
 ---
 
-## 🧠 Cara Brain Mengambil Keputusan (prioritas)
+## 🧠 How the Brain Decides (priority order)
 
-Tiap siklus, brain memberi skor & prioritas ke setiap aksi. Urutan kira-kira:
+Each cycle the brain scores and prioritizes every action. The rough order is:
 
-1. **Survival/maintenance** (prio tertinggi): heal aset sakit, siram, kasih makan, scarecrow saat ada hama → karena aset bermasalah = rate 0.
-2. **Cleanup:** remove aset mati supaya slot kosong.
-3. **Harvest** (saat pending ≥ threshold).
-4. **Ekspansi tanaman** (isi plot kosong) — di-gate budget HC + world mult.
-5. **Ekspansi hewan** (isi pen kosong) — prioritas paling bawah.
+1. **Survival/maintenance** (highest priority): heal sick assets, water, feed, scarecrow on pests — because a troubled asset means rate 0.
+2. **Cleanup:** remove dead assets to free up slots.
+3. **Harvest** (when pending ≥ threshold).
+4. **Crop expansion** (fill empty plots) — gated by HC budget + world multiplier.
+5. **Animal expansion** (fill empty pens) — lowest priority.
 
-Jadi bot **mengisi plot kosong otomatis**, tapi mengutamakan menyelamatkan & merawat aset yang sudah ada dulu, baru ekspansi kalau HC cukup dan cuaca mendukung.
+So the bot **fills empty plots automatically**, but it prioritizes saving and maintaining existing assets first, then expands only when HC is sufficient and the weather is favorable.
 
 ---
 
-## ⚙️ Konfigurasi Lanjutan (`.env`)
+## ⚙️ Advanced Configuration (`.env`)
 
-| Variable | Default | Fungsi |
+| Variable | Default | Purpose |
 | --- | --- | --- |
-| `AUTO_INTERVAL_MS` | 120000 | Jeda antar siklus autopilot (ms) |
-| `MIN_ACTION_INTERVAL_MS` | 45000 | Cooldown minimal antar aksi |
-| `HARVEST_MIN_PENDING` | 1 | Panen baru jalan kalau pending HC ≥ ini |
-| `AUTO_MIN_HC_RESERVE` | 0 | HC yang selalu disisakan (tidak dibelanjakan) |
-| `MIN_EXPAND_WORLD_MULT` | 0.8 | Skip ekspansi kalau world mult di bawah ini |
-| `FERTILIZER_MIN_WORLD_MULT` | 1.2 | Pakai fertilizer hanya kalau world mult ≥ ini |
-| `AUTO_REMOVE_DEAD` | true | Auto-remove aset mati |
-| `REAUTH_WINDOW_SECONDS` | 1800 | Re-auth proaktif sekian detik sebelum JWT expiry |
-| `ANTI_BAN_JITTER` | true | Randomize timing request |
-| `AUTO_INTERVAL_JITTER_PCT` | 0.25 | Besar jitter interval (±) |
-| `DEPOSIT_MAX_AMOUNT` / `WITHDRAW_MAX_AMOUNT` | 1000 | Batas nominal per command |
+| `AUTO_INTERVAL_MS` | 120000 | Delay between autopilot cycles (ms) |
+| `MIN_ACTION_INTERVAL_MS` | 45000 | Minimum cooldown between actions |
+| `HARVEST_MIN_PENDING` | 1 | Harvest only runs when pending HC ≥ this |
+| `AUTO_MIN_HC_RESERVE` | 0 | HC always kept (never spent) |
+| `MIN_EXPAND_WORLD_MULT` | 0.8 | Skip expansion when world mult is below this |
+| `FERTILIZER_MIN_WORLD_MULT` | 1.2 | Use fertilizer only when world mult ≥ this |
+| `AUTO_REMOVE_DEAD` | true | Auto-remove dead assets |
+| `REAUTH_WINDOW_SECONDS` | 1800 | Re-auth this many seconds before JWT expiry |
+| `ANTI_BAN_JITTER` | true | Randomize request timing |
+| `AUTO_INTERVAL_JITTER_PCT` | 0.25 | Interval jitter magnitude (±) |
+| `DEPOSIT_MAX_AMOUNT` / `WITHDRAW_MAX_AMOUNT` | 1000 | Per-command amount cap |
 
-Lihat `.env.example` untuk daftar lengkap + komentar.
-
----
-
-## 🔐 Catatan Keamanan
-
-- **Owner-only:** isi `TELEGRAM_OWNER_IDS`. Tanpa ini siapa pun yang nemu bot bisa kontrol.
-- **Jangan commit** `.env`, JWT, signature, atau private key. `.gitignore` sudah menutup file-file ini.
-- **Deposit/withdraw selalu manual**, butuh konfirmasi tombol, dan dibatasi cap nominal.
-- Pakai **wallet farming khusus** dengan saldo secukupnya.
-- `chmod 600 .env` di server.
+See `.env.example` for the full list with comments.
 
 ---
 
-## 🧪 Test
+## 🔐 Security Notes
+
+- **Owner-only:** set `TELEGRAM_OWNER_IDS`. Without it, anyone who finds the bot can control it.
+- **Never commit** `.env`, the JWT, signatures, or the private key. `.gitignore` already covers these.
+- **Deposit/withdraw are always manual**, require button confirmation, and are capped.
+- Use a **dedicated farming wallet** with a modest balance.
+- `chmod 600 .env` on your server.
+
+---
+
+## 🧪 Tests
 
 ```bash
 npm test
 ```
 
-Menjalankan unit test untuk farming brain (harvest batching, dead recycle, pest protection, ROI guard, no-overspend invariant) dan client auth (401 re-auth interceptor).
+Runs unit tests for the farming brain (harvest batching, dead recycle, pest protection, ROI guard, no-overspend invariant) and the client auth (401 re-auth interceptor).
 
 ---
 
-## 🛠️ Struktur Project
+## 🛠️ Project Structure
 
 ```
 src/
   index.js            # command handler + autopilot loop
-  farmingBrain.js     # planner: scoring, guard rail, executor
+  farmingBrain.js     # planner: scoring, guard rails, executor
   solharvestClient.js # API client (retry/backoff, 401 re-auth)
-  telegram.js         # long polling tanpa dependency eksternal
-  config.js           # baca semua env
-  store.js            # state lokal (auto mode/counter)
-scripts/              # tool bantu (auth, analisa)
-data/endpoints.redacted.json  # daftar endpoint (tanpa secret)
-docs/HAR_AUDIT.md     # ringkasan reverse engineering
+  telegram.js         # long polling with no external dependency
+  config.js           # reads all env vars
+  store.js            # local state (auto mode/counters)
+scripts/
+  auth-solana.js      # manual Solana login / JWT refresh helper
+  test-brain.mjs      # farming brain unit tests
+  test-client-auth.mjs# auth interceptor unit tests
 ```
 
 ---

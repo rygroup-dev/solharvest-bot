@@ -64,7 +64,7 @@ function feedUrgency(pen, now) {
 }
 
 /**
- * Hitung sisa life dalam jam. Returns Infinity jika lifeHours tidak tersedia.
+ * Compute remaining life in hours. Returns Infinity if lifeHours is unavailable.
  */
 function lifeRemainingHours(asset, now) {
   const lifeHours = Number(asset.lifeHours || 0);
@@ -118,7 +118,7 @@ export function buildPlan(state, { now = Date.now() } = {}) {
 
   // ─── HARVEST (batched: only when pending reaches threshold) ────────────────
   if (harvestable.length > 0 && totalAccrued >= harvestThreshold) {
-    add({ type: "harvest", priority: 100, reason: `${totalAccrued.toFixed(4)} HC pending dari ${harvestable.length} asset siap panen` });
+    add({ type: "harvest", priority: 100, reason: `${totalAccrued.toFixed(4)} HC pending from ${harvestable.length} asset(s) ready to harvest` });
   }
 
   // ─── WATER: OVERDUE & CRITICAL — handle sebelum buy_water biasa ──────────
@@ -137,15 +137,15 @@ export function buildPlan(state, { now = Date.now() } = {}) {
   const needWaterNow = overdueWaterPlots.length + criticalWaterPlots.length;
   if (needWaterNow > 0) {
     if (Number(inventory.water || 0) > 0) {
-      add({ type: "water_all", priority: 99, reason: `${needWaterNow} plant butuh water SEKARANG (rate berhenti)` });
+      add({ type: "water_all", priority: 99, reason: `${needWaterNow} plant(s) need water NOW (rate stopped)` });
     } else if (inGameAuto && canSpend(SHOP.water) && reserve(SHOP.water)) {
-      add({ type: "buy_water_then_water", priority: 99, cost: SHOP.water, reason: `${needWaterNow} plant butuh water SEKARANG; beli Water x5 lalu water-all` });
+      add({ type: "buy_water_then_water", priority: 99, cost: SHOP.water, reason: `${needWaterNow} plant(s) need water NOW; buy Water x5 then water-all` });
     }
   } else if (Number(alerts.water || 0) > 0) {
     if (Number(inventory.water || 0) > 0) {
       add({ type: "water_all", priority: 98, reason: `${alerts.water} plant alert water` });
     } else if (inGameAuto && canSpend(SHOP.water) && reserve(SHOP.water)) {
-      add({ type: "buy_water_then_water", priority: 97, cost: SHOP.water, reason: `${alerts.water} plant perlu water; beli Water x5 lalu water-all` });
+      add({ type: "buy_water_then_water", priority: 97, cost: SHOP.water, reason: `${alerts.water} plant(s) need water; buy Water x5 then water-all` });
     }
   }
 
@@ -160,24 +160,24 @@ export function buildPlan(state, { now = Date.now() } = {}) {
   const needFeedNow = overdrueFeedPens.length + criticalFeedPens.length;
   if (needFeedNow > 0) {
     if (Number(inventory.feed || 0) > 0) {
-      add({ type: "feed_all", priority: 96, reason: `${needFeedNow} animal butuh feed SEKARANG (rate berhenti)` });
+      add({ type: "feed_all", priority: 96, reason: `${needFeedNow} animal(s) need feed NOW (rate stopped)` });
     } else if (inGameAuto && canSpend(SHOP.feed) && reserve(SHOP.feed)) {
-      add({ type: "buy_feed_then_feed", priority: 96, cost: SHOP.feed, reason: `${needFeedNow} animal butuh feed SEKARANG; beli Feed x5 lalu feed-all` });
+      add({ type: "buy_feed_then_feed", priority: 96, cost: SHOP.feed, reason: `${needFeedNow} animal(s) need feed NOW; buy Feed x5 then feed-all` });
     }
   } else if (Number(alerts.hungry || 0) > 0) {
     if (Number(inventory.feed || 0) > 0) {
       add({ type: "feed_all", priority: 95, reason: `${alerts.hungry} animal hungry` });
     } else if (inGameAuto && canSpend(SHOP.feed) && reserve(SHOP.feed)) {
-      add({ type: "buy_feed_then_feed", priority: 94, cost: SHOP.feed, reason: `${alerts.hungry} animal hungry; beli Feed x5 lalu feed-all` });
+      add({ type: "buy_feed_then_feed", priority: 94, cost: SHOP.feed, reason: `${alerts.hungry} animal(s) hungry; buy Feed x5 then feed-all` });
     }
   }
 
   // ─── SICK ANIMAL ─────────────────────────────────────────────────────────
   const sickPen = pens.find(p => p.isSick || String(p.status||"").toLowerCase().includes("sick"));
   if (Number(alerts.sick || 0) > 0 && Number(inventory.medicine || 0) > 0) {
-    add({ type: "heal_first", priority: 94, penIndex: sickPen?.penIndex ?? 0, reason: `${alerts.sick} animal sick; heal sekarang` });
+    add({ type: "heal_first", priority: 94, penIndex: sickPen?.penIndex ?? 0, reason: `${alerts.sick} animal(s) sick; heal now` });
   } else if (inGameAuto && Number(alerts.sick || 0) > 0 && canSpend(SHOP.medicine) && reserve(SHOP.medicine)) {
-    add({ type: "buy_medicine_then_heal", priority: 93, cost: SHOP.medicine, penIndex: sickPen?.penIndex ?? 0, reason: `${alerts.sick} animal sick; beli Medicine lalu heal` });
+    add({ type: "buy_medicine_then_heal", priority: 93, cost: SHOP.medicine, penIndex: sickPen?.penIndex ?? 0, reason: `${alerts.sick} animal(s) sick; buy Medicine then heal` });
   }
 
   // ─── PEST / SCARECROW ─────────────────────────────────────────────────────
@@ -186,38 +186,38 @@ export function buildPlan(state, { now = Date.now() } = {}) {
   const shouldProtect = plots.length > 0 && !scarecrow.active && (Number(alerts.pest || 0) > 0 || hasMythicOrLegendary);
 
   if (config.autoUseScarecrow && shouldProtect && Number(inventory.scarecrow || 0) > 0) {
-    add({ type: "scarecrow", priority: 92, reason: Number(alerts.pest || 0) > 0 ? `${alerts.pest} pest; aktifkan scarecrow` : `Proteksi ${valuablePlot.rarity} crop` });
+    add({ type: "scarecrow", priority: 92, reason: Number(alerts.pest || 0) > 0 ? `${alerts.pest} pest; activate scarecrow` : `Protect ${valuablePlot.rarity} crop` });
   } else if (inGameAuto && config.autoBuyProtection && shouldProtect && canSpend(SHOP.scarecrow) && reserve(SHOP.scarecrow)) {
-    add({ type: "buy_scarecrow", priority: 91, cost: SHOP.scarecrow, reason: Number(alerts.pest || 0) > 0 ? `Pest aktif; beli+aktifkan Scarecrow` : `Crop ${valuablePlot?.rarity} layak diproteksi; beli Scarecrow` });
+    add({ type: "buy_scarecrow", priority: 91, cost: SHOP.scarecrow, reason: Number(alerts.pest || 0) > 0 ? `Pest active; buy + activate Scarecrow` : `Crop ${valuablePlot?.rarity} worth protecting; buy Scarecrow` });
   }
 
-  // ─── FERTILIZER (hanya kalau world mult bagus + rarity tinggi) ───────────
+  // ─── FERTILIZER (only when world mult is good + high rarity) ─────────────
   const fertilizerPlot = bestPlotForFertilizer(plots);
   const canFertilize = config.autoBuyFertilizer
     && fertilizerPlot
     && worldMult >= (config.fertilizerMinWorldMult ?? 1.2)
     && fertilizerPlot.score >= RARITY_SCORE.legendary;
   if (canFertilize && Number(inventory.fertilizer || 0) > 0) {
-    add({ type: "fertilize", priority: 88, plotIndex: fertilizerPlot.plotIndex, reason: `${fertilizerPlot.rarity} crop saat world x${worldMult}; pakai fertilizer` });
+    add({ type: "fertilize", priority: 88, plotIndex: fertilizerPlot.plotIndex, reason: `${fertilizerPlot.rarity} crop at world x${worldMult}; use fertilizer` });
   } else if (inGameAuto && canFertilize && canSpend(SHOP.fertilizer) && reserve(SHOP.fertilizer)) {
-    add({ type: "buy_fertilizer", priority: 87, cost: SHOP.fertilizer, plotIndex: fertilizerPlot.plotIndex, reason: `${fertilizerPlot.rarity} crop di world x${worldMult}; beli fertilizer` });
+    add({ type: "buy_fertilizer", priority: 87, cost: SHOP.fertilizer, plotIndex: fertilizerPlot.plotIndex, reason: `${fertilizerPlot.rarity} crop at world x${worldMult}; buy fertilizer` });
   }
 
-  // ─── PROACTIVE RESTOCK — sebelum kehabisan ────────────────────────────────
-  // Restock water jika < jumlah plants aktif (supaya selalu ada stok)
+  // ─── PROACTIVE RESTOCK — before running out ───────────────────────────────
+  // Restock water when stock < number of active plants (always keep some)
   const activePlots = plots.filter(p => !p.dead).length;
   const activePens = pens.filter(p => !p.dead).length;
   const needWaterRestock = inGameAuto && activePlots > 0 && Number(inventory.water || 0) < Math.max(2, activePlots) && needWaterNow === 0;
   const needFeedRestock = inGameAuto && activePens > 0 && Number(inventory.feed || 0) < Math.max(2, activePens) && needFeedNow === 0;
 
   if (needWaterRestock && canSpend(SHOP.water) && reserve(SHOP.water)) {
-    add({ type: "buy_water", priority: 72, cost: SHOP.water, reason: `Restock Water x5 (stok ${inventory.water||0}, plant aktif ${activePlots})` });
+    add({ type: "buy_water", priority: 72, cost: SHOP.water, reason: `Restock Water x5 (stock ${inventory.water||0}, active plants ${activePlots})` });
   }
   if (needFeedRestock && canSpend(SHOP.feed) && reserve(SHOP.feed)) {
-    add({ type: "buy_feed", priority: 71, cost: SHOP.feed, reason: `Restock Feed x5 (stok ${inventory.feed||0}, animal aktif ${activePens})` });
+    add({ type: "buy_feed", priority: 71, cost: SHOP.feed, reason: `Restock Feed x5 (stock ${inventory.feed||0}, active animals ${activePens})` });
   }
 
-  // ─── PROACTIVE WARN: tanaman/hewan warning tapi belum trigger alert ───────
+  // ─── PROACTIVE WARN: plant/animal in warning state but alert not yet triggered ───
   if (warnWaterPlots.length > 0 && !actions.some(a => a.type.includes("water"))) {
     const hoursLeft = warnWaterPlots.map(p => {
       const u = waterUrgency(p, now);
@@ -227,36 +227,36 @@ export function buildPlan(state, { now = Date.now() } = {}) {
       type: "warn_water_soon",
       priority: 0,
       dryOnly: true,
-      reason: `⚠️ ${warnWaterPlots.length} plant mendekati butuh water (~${Math.min(...hoursLeft.map(Number)).toFixed(1)}h lagi)`
+      reason: `⚠️ ${warnWaterPlots.length} plant(s) approaching water need (~${Math.min(...hoursLeft.map(Number)).toFixed(1)}h left)`
     });
   }
 
-  // ROI guard: jangan habiskan HC untuk ekspansi saat world multiplier jelek
-  // (mis. winter/snow). Menanam dari inventory yang sudah dimiliki tetap boleh.
+  // ROI guard: don't spend HC on expansion when the world multiplier is bad
+  // (e.g. winter/snow). Planting from already-owned inventory is still allowed.
   const worldOkToExpand = worldMult >= (config.minExpandWorldMult ?? 0.8);
 
   // ─── EXPAND: seed/crop ────────────────────────────────────────────────────
   if (inGameAuto && config.autoExpandCrops && openPlots > 0 && firstOpenPlot !== null) {
     if (Number(inventory.seed || 0) > 0) {
-      add({ type: "plant", priority: 66, plotIndex: firstOpenPlot, reason: `${openPlots} plot kosong; tanam dari inventory seed` });
+      add({ type: "plant", priority: 66, plotIndex: firstOpenPlot, reason: `${openPlots} empty plot(s); plant from seed inventory` });
     } else if (worldOkToExpand && canSpend(SHOP.seed) && reserve(SHOP.seed)) {
-      add({ type: "buy_seed_plant", priority: 65, cost: SHOP.seed, plotIndex: firstOpenPlot, reason: `${openPlots} plot kosong; beli Seed Pack lalu plant #${firstOpenPlot}` });
+      add({ type: "buy_seed_plant", priority: 65, cost: SHOP.seed, plotIndex: firstOpenPlot, reason: `${openPlots} empty plot(s); buy Seed Pack then plant #${firstOpenPlot}` });
     } else if (!worldOkToExpand && Number(inventory.seed || 0) === 0 && canSpend(SHOP.seed)) {
-      add({ type: "warn_hold_expand", priority: 0, dryOnly: true, reason: `⏸️ Tunda beli seed: world mult ×${worldMult} < ${config.minExpandWorldMult ?? 0.8}` });
+      add({ type: "warn_hold_expand", priority: 0, dryOnly: true, reason: `⏸️ Holding off on seed: world mult ×${worldMult} < ${config.minExpandWorldMult ?? 0.8}` });
     }
   }
 
   // ─── EXPAND: animal ──────────────────────────────────────────────────────
   if (inGameAuto && config.autoExpandAnimals && openPens > 0 && firstOpenPen !== null) {
     if (Number(inventory.egg || 0) > 0) {
-      add({ type: "hatch", priority: 61, penIndex: firstOpenPen, reason: `${openPens} pen kosong; hatch dari inventory egg` });
+      add({ type: "hatch", priority: 61, penIndex: firstOpenPen, reason: `${openPens} empty pen(s); hatch from egg inventory` });
     } else if (worldOkToExpand && canSpend(SHOP.egg) && reserve(SHOP.egg)) {
-      add({ type: "buy_egg_hatch", priority: 60, cost: SHOP.egg, penIndex: firstOpenPen, reason: `${openPens} pen kosong; beli Animal Egg lalu hatch #${firstOpenPen}` });
+      add({ type: "buy_egg_hatch", priority: 60, cost: SHOP.egg, penIndex: firstOpenPen, reason: `${openPens} empty pen(s); buy Animal Egg then hatch #${firstOpenPen}` });
     }
   }
 
   if (actions.filter(a => !a.dryOnly).length === 0) {
-    actions.push({ type: "hold", priority: 1, reason: "Semua aman, tidak ada aksi yang perlu" });
+    actions.push({ type: "hold", priority: 1, reason: "All good, no action needed" });
   }
 
   // ─── LIFE EXPIRY WARNINGS ────────────────────────────────────────────────
@@ -266,8 +266,8 @@ export function buildPlan(state, { now = Date.now() } = {}) {
     const remH = lifeRemainingHours(asset, now);
     const name = asset.crop || asset.animal || "asset";
     const rarity = asset.rarity || "?";
-    if (remH <= 6) expiryWarnings.push(`🚨 ${rarity} ${name} mati dalam ${remH.toFixed(1)}h!`);
-    else if (remH <= 24) expiryWarnings.push(`⚠️ ${rarity} ${name} sisa ${remH.toFixed(1)}h`);
+    if (remH <= 6) expiryWarnings.push(`🚨 ${rarity} ${name} dies in ${remH.toFixed(1)}h!`);
+    else if (remH <= 24) expiryWarnings.push(`⚠️ ${rarity} ${name} ${remH.toFixed(1)}h left`);
   });
 
   return {
@@ -310,12 +310,12 @@ export async function runSmartCycle(client, store, options = {}) {
   ]);
   const plan = buildPlan(state, { now });
 
-  // Hitung pending HC
+  // Compute pending HC
   const allAssets = [...(state.plots||[]), ...(state.pens||[])];
   const accruedFallback = allAssets.reduce((s, a) => s + Number(a.accrued||0), 0);
   const pending = Number(dashboard?.pending ?? accruedFallback);
 
-  // Inject harvest action kalau pending >= threshold tapi belum ada
+  // Inject a harvest action when pending >= threshold but none exists yet
   if (pending >= config.harvestMinPending && !plan.actions.some(a => a.type === "harvest")) {
     plan.actions.unshift({ type: "harvest", priority: 110, reason: `${pending.toFixed(4)} HC pending >= threshold ${config.harvestMinPending}` });
   }
@@ -326,8 +326,8 @@ export async function runSmartCycle(client, store, options = {}) {
 
   for (const action of plan.actions) {
     if (action.type === "hold") { skipped.push(action); continue; }
-    if (action.manual) { skipped.push({ ...action, reason: `${action.reason}; butuh manual` }); continue; }
-    if (!canRunAction(store, action.type, now)) { skipped.push({ ...action, reason: `${action.reason}; cooldown aktif` }); continue; }
+    if (action.manual) { skipped.push({ ...action, reason: `${action.reason}; needs manual` }); continue; }
+    if (!canRunAction(store, action.type, now)) { skipped.push({ ...action, reason: `${action.reason}; cooldown active` }); continue; }
     if (dryRun) { skipped.push({ ...action, reason: `${action.reason}; dry run` }); continue; }
 
     try {
@@ -453,7 +453,7 @@ export async function runSmartCycle(client, store, options = {}) {
         store.incrementCounter("removes");
         executed.push({ action, result });
       } else {
-        skipped.push({ ...action, reason: `${action.reason}; tidak dieksekusi (config/guard)` });
+        skipped.push({ ...action, reason: `${action.reason}; not executed (config/guard)` });
         continue;
       }
     } catch (err) {

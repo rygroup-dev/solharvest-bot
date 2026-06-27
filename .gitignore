@@ -7,7 +7,6 @@
 .state.json
 data/*.json
 data/*.log
-!data/endpoints.redacted.json
 
 # --- Dependencies ---
 node_modules/

@@ -34,28 +34,28 @@ client.onUnauthorized = async () => {
 };
 
 const commands = [
-  { command: "menu", description: "Buka farming control menu" },
-  { command: "commands", description: "Detail semua command" },
+  { command: "menu", description: "Open farming control menu" },
+  { command: "commands", description: "Details of every command" },
   { command: "status", description: "Farm state, inventory, alerts" },
-  { command: "assets", description: "Detail plants dan animals" },
-  { command: "plan", description: "Smart profit plan tanpa eksekusi" },
-  { command: "smart", description: "Jalankan smart farming cycle" },
-  { command: "auto_on", description: "Aktifkan smart auto loop" },
-  { command: "auto_off", description: "Matikan smart auto loop" },
-  { command: "harvest", description: "Harvest all sekarang" },
-  { command: "shop", description: "Harga item live" },
-  { command: "economy", description: "Dashboard economy/farm rate" },
+  { command: "assets", description: "Plant and animal details" },
+  { command: "plan", description: "Smart profit plan without executing" },
+  { command: "smart", description: "Run one smart farming cycle" },
+  { command: "auto_on", description: "Enable smart auto loop" },
+  { command: "auto_off", description: "Disable smart auto loop" },
+  { command: "harvest", description: "Harvest all now" },
+  { command: "shop", description: "Live item prices" },
+  { command: "economy", description: "Economy/farm rate dashboard" },
   { command: "login", description: "Refresh JWT via Solana signer" },
-  { command: "balance", description: "Cek balance on-chain dan HC" },
+  { command: "balance", description: "Check on-chain balance and HC" },
   { command: "deposit", description: "Deposit $HARVEST: /deposit 52" },
   { command: "withdraw", description: "Withdraw HC: /withdraw 10" },
-  { command: "history", description: "Riwayat transaksi" },
-  { command: "notifications", description: "Cek notifikasi" },
+  { command: "history", description: "Transaction history" },
+  { command: "notifications", description: "Check notifications" },
   { command: "read", description: "Mark notifications read" },
-  { command: "buy_plot", description: "Beli 1 plot manual" },
-  { command: "scarecrow", description: "Aktifkan scarecrow manual" },
+  { command: "buy_plot", description: "Buy 1 plot manually" },
+  { command: "scarecrow", description: "Activate scarecrow manually" },
   { command: "referral", description: "Referral summary" },
-  { command: "health", description: "Cek koneksi bot dan API" }
+  { command: "health", description: "Check bot and API connectivity" }
 ];
 
 const menuKeyboard = {
@@ -118,7 +118,7 @@ bot.start(async (update) => {
   store.save();
 
   if (isCoolingDown(fromId, command)) {
-    await bot.sendMessage(chatId, "Tunggu sebentar bang, cooldown aktif biar API tidak kena 429.", withMenu());
+    await bot.sendMessage(chatId, "Hold on, cooldown active so the API doesn't hit 429.", withMenu());
     return;
   }
 
@@ -137,7 +137,7 @@ bot.start(async (update) => {
       await bot.sendMessage(chatId, await smartRunMessage(false), withMenu());
     } else if (command === "/auto_on") {
       store.set("auto", true);
-      await bot.sendMessage(chatId, `Auto smart farming aktif. Interval: ${Math.round(config.autoIntervalMs / 1000)}s`, withMenu());
+      await bot.sendMessage(chatId, `Auto smart farming active. Interval: ${Math.round(config.autoIntervalMs / 1000)}s`, withMenu());
     } else if (command === "/auto_off") {
       store.set("auto", false);
       await bot.sendMessage(chatId, "Auto smart farming dimatikan.", withMenu());
@@ -193,7 +193,7 @@ async function autoTick() {
     if (store.data.auto && store.data.lastChatId && !smartLock) {
       await ensureAuthToken().catch((e) => console.error(`[auth] proactive refresh failed: ${e.message}`));
       const message = await smartRunMessage(true);
-      if (message && !message.includes("Tidak ada action")) {
+      if (message && !message.includes("No action")) {
         await bot.sendMessage(store.data.lastChatId, message, withMenu());
       }
     }
@@ -263,16 +263,16 @@ async function depositConfirm(text) {
   }
   return {
     text: [
-      "🔐 <b>Konfirmasi Deposit</b>",
-      `Kirim <b>${formatNumber(amount)}</b> $HARVEST ke pool.`,
-      `Estimasi kredit (tax 5%): ~<b>${formatNumber(amount * 0.95)}</b> HC`,
-      `Saldo on-chain: ${formatNumber(balance)} $HARVEST`,
+      "🔐 <b>Confirm Deposit</b>",
+      `Send <b>${formatNumber(amount)}</b> $HARVEST to the pool.`,
+      `Estimated credit (5% tax): ~<b>${formatNumber(amount * 0.95)}</b> HC`,
+      `On-chain balance: ${formatNumber(balance)} $HARVEST`,
       "",
-      "Lanjut?"
+      "Proceed?"
     ].join("\n"),
     reply_markup: { inline_keyboard: [[
       { text: `✅ Deposit ${formatNumber(amount)}`, callback_data: `dep:${amount}` },
-      { text: "❌ Batal", callback_data: "cancel" }
+      { text: "❌ Cancel", callback_data: "cancel" }
     ]] }
   };
 }
@@ -312,16 +312,16 @@ async function withdrawConfirm(text) {
   }
   return {
     text: [
-      "🔐 <b>Konfirmasi Withdraw</b>",
-      `Tarik <b>${formatNumber(Math.floor(amount))}</b> HC ke on-chain $HARVEST.`,
-      `Estimasi diterima (tax 10%): ~<b>${formatNumber(Math.floor(amount) * 0.9)}</b> $HARVEST`,
-      `Saldo HC: ${formatNumber(state.user?.offchainBalance)}`,
+      "🔐 <b>Confirm Withdraw</b>",
+      `Withdraw <b>${formatNumber(Math.floor(amount))}</b> HC to on-chain $HARVEST.`,
+      `Estimated received (10% tax): ~<b>${formatNumber(Math.floor(amount) * 0.9)}</b> $HARVEST`,
+      `HC balance: ${formatNumber(state.user?.offchainBalance)}`,
       "",
-      "Lanjut?"
+      "Proceed?"
     ].join("\n"),
     reply_markup: { inline_keyboard: [[
       { text: `✅ Withdraw ${formatNumber(Math.floor(amount))}`, callback_data: `wd:${Math.floor(amount)}` },
-      { text: "❌ Batal", callback_data: "cancel" }
+      { text: "❌ Cancel", callback_data: "cancel" }
     ]] }
   };
 }
@@ -486,8 +486,8 @@ function formatState(data) {
     if (a.dead) return;
     const bornMs = new Date(a.plantedAt ?? a.bornAt ?? now).getTime();
     const remH = a.lifeHours ? Math.max(0, a.lifeHours - (now - bornMs)/3600000) : null;
-    if (remH !== null && remH <= 6)  expiryLines.push(`🚨 ${rarityEmojiInline(a.rarity)} ${a.rarity||'?'} ${a.crop||a.animal||'asset'} mati dalam <b>${remH.toFixed(1)}h</b>!`);
-    else if (remH !== null && remH <= 24) expiryLines.push(`⚠️ ${rarityEmojiInline(a.rarity)} ${a.rarity||'?'} ${a.crop||a.animal||'asset'} sisa <b>${remH.toFixed(1)}h</b>`);
+    if (remH !== null && remH <= 6)  expiryLines.push(`🚨 ${rarityEmojiInline(a.rarity)} ${a.rarity||'?'} ${a.crop||a.animal||'asset'} dies in <b>${remH.toFixed(1)}h</b>!`);
+    else if (remH !== null && remH <= 24) expiryLines.push(`⚠️ ${rarityEmojiInline(a.rarity)} ${a.rarity||'?'} ${a.crop||a.animal||'asset'} ${remH.toFixed(1)}h left`);
   });
   const lines = [
     '🌾 <b>SolHarvest Farm Status</b>',
@@ -503,7 +503,7 @@ function formatState(data) {
     `               scarecrow ${inv.scarecrow||0} | fertilizer ${inv.fertilizer||0} | medicine ${inv.medicine||0}`,
     '',
     `⚠️ Alerts: water ${alerts.water||0} | pest ${alerts.pest||0} | sick ${alerts.sick||0} | hungry ${alerts.hungry||0} | dead ${alerts.dead||0}`,
-    sc.active ? `🪃 Scarecrow aktif${sc.expiresAt?' sampai '+new Date(sc.expiresAt).toUTCString().slice(5,22):''}` : '',
+    sc.active ? `🪃 Scarecrow active${sc.expiresAt?' until '+new Date(sc.expiresAt).toUTCString().slice(5,22):''}` : '',
   ];
   if (expiryLines.length > 0) {
     lines.push('', '<b>⏰ Life Expiry Warnings:</b>');
@@ -516,7 +516,7 @@ function formatState(data) {
   lines.push(
     '',
     `🤖 Autopilot: ${plan.snapshot.autopilot||'OFF'}  |  Score: ${plan.score}/100`,
-    `⏭️ Next: <b>${escapeHtml(plan.actions[0]?.type||'hold')}</b>  —  ${escapeHtml(plan.actions[0]?.reason||'tidak ada action mendesak')}`
+    `⏭️ Next: <b>${escapeHtml(plan.actions[0]?.type||'hold')}</b>  —  ${escapeHtml(plan.actions[0]?.reason||'no urgent action')}`
   );
   return lines.filter(l=>l!==null&&l!==undefined).join('\n');
 }
@@ -535,13 +535,13 @@ function formatAssets(state, dashboard) {
     '🌾 <b>Farm Assets</b>',
     `💹 Rate: <b>${formatNumber(dashboard.totalRate)} HC/h</b>  |  ⏳ Pending: <b>${formatNumber(dashboard.pending)} HC</b>`,
     `🌍 World: <b>${world.season||'?'} / ${world.weather||'?'}</b> (×${formatNumber(world.mult)})`,
-    scarecrow.active ? `🪃 Scarecrow: aktif${scarecrow.expiresAt ? ' sampai ' + new Date(scarecrow.expiresAt).toUTCString().slice(5,22) : ''}` : '',
+    scarecrow.active ? `🪃 Scarecrow: active${scarecrow.expiresAt ? ' until ' + new Date(scarecrow.expiresAt).toUTCString().slice(5,22) : ''}` : '',
     '',
     `🌱 <b>Plants (${plots.length}/${state.user?.maxPlots||6} plot)</b>`
   ].filter(l => l !== null);
 
   if (!plots.length) {
-    lines.push('  — (kosong)');
+    lines.push('  — (empty)');
   } else {
     for (const p of plots) {
       const em  = rarityEmoji(p.rarity);
@@ -569,7 +569,7 @@ function formatAssets(state, dashboard) {
 
   lines.push('', `🐾 <b>Animals (${pens.length}/${state.user?.maxPens||6} pen)</b>`);
   if (!pens.length) {
-    lines.push('  — (kosong)');
+    lines.push('  — (empty)');
   } else {
     for (const p of pens) {
       const em  = rarityEmoji(p.rarity);
@@ -603,29 +603,29 @@ function commandGuide() {
     "<b>Command Guide</b>",
     "",
     "<b>Monitoring</b>",
-    "/status - ringkasan farm, balance, inventory, alerts, next plan",
-    "/assets - detail plot/pen, rarity, rate, water/feed/pest/sick",
-    "/balance - on-chain $HARVEST, HC game, pending income",
-    "/economy - dashboard income, world multiplier, tax",
-    "/history - transaksi deposit/withdraw/purchase/harvest",
-    "/notifications - notif game",
+    "/status - farm summary, balance, inventory, alerts, next plan",
+    "/assets - plot/pen detail, rarity, rate, water/feed/pest/sick",
+    "/balance - on-chain $HARVEST, game HC, pending income",
+    "/economy - income dashboard, world multiplier, tax",
+    "/history - deposit/withdraw/purchase/harvest transactions",
+    "/notifications - game notifications",
     "",
     "<b>Smart Farming</b>",
-    "/plan - simulasi rekomendasi tanpa action",
-    "/smart - jalankan autopilot cycle aman sekarang",
-    "/auto_on - hidupkan auto loop in-game",
-    "/auto_off - matikan auto loop",
-    "/harvest - panen pending HC manual",
-    "/scarecrow - aktifkan proteksi crop jika punya item",
+    "/plan - simulate recommendations without action",
+    "/smart - run a safe autopilot cycle now",
+    "/auto_on - enable the in-game auto loop",
+    "/auto_off - disable the auto loop",
+    "/harvest - manually harvest pending HC",
+    "/scarecrow - activate crop protection if you have the item",
     "",
     "<b>Money</b>",
-    "/deposit 52 - kirim 52 $HARVEST ke game pool, jadi HC setelah tax",
-    "/withdraw 10 - tarik 10 HC ke on-chain $HARVEST setelah tax",
+    "/deposit 52 - send 52 $HARVEST to the game pool, becomes HC after tax",
+    "/withdraw 10 - withdraw 10 HC to on-chain $HARVEST after tax",
     "/login - refresh JWT via Solana signer",
     "",
-    "<b>Lainnya</b>",
-    "/shop - harga live item",
-    "/health - status bot/API/service"
+    "<b>Other</b>",
+    "/shop - live item prices",
+    "/health - bot/API/service status"
   ].join("\n");
 }
 
@@ -661,7 +661,7 @@ function formatSmartResult(result, isAuto) {
       lines.push(`  • <b>${escapeHtml(item.action.type)}</b> — ${escapeHtml(item.action.reason)}`);
     }
   } else {
-    lines.push('', '💤 Tidak ada action yang perlu dieksekusi sekarang.');
+    lines.push('', '💤 No action needs to be executed right now.');
   }
 
   if (result.skipped.length > 0) {

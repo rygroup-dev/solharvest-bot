@@ -6,9 +6,7 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "audit:har": "node scripts/analyze-har.js",
     "auth:solana": "node scripts/auth-solana.js",
-    "inspect:chromium": "node scripts/chromium-inspect.js",
     "test": "node scripts/test-brain.mjs && node scripts/test-client-auth.mjs"
   },
   "engines": {
